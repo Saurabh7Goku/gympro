@@ -1,0 +1,15 @@
+{
+  "name": "fitforge-ai-functions",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "seed:exercises": "node scripts/seed_exercises.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "14.5.0",
+    "firebase-functions": "7.4.0"
+  }
+}

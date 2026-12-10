@@ -1,0 +1,22 @@
+{
+  "@@locale": "en",
+  "appName": "FitForge AI",
+  "configurationTitle": "Configuration needed",
+  "configurationBody": "Add Firebase configuration and run the setup steps to use FitForge AI.",
+  "retry": "Try again",
+  "continueLabel": "Continue",
+  "cancel": "Cancel",
+  "save": "Save",
+  "signIn": "Sign in",
+  "signUp": "Create account",
+  "email": "Email",
+  "password": "Password",
+  "forgotPassword": "Forgot password?",
+  "loading": "Loading",
+  "home": "Home",
+  "plan": "Plan",
+  "train": "Train",
+  "progress": "Progress",
+  "settings": "Settings",
+  "emptyState": "Your real activity will appear here as you log it."
+}

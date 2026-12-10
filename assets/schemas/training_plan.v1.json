@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "plan": {
+    "name": "string",
+    "split": "string",
+    "rationale": "string",
+    "durationWeeks": "integer 4..12",
+    "startLocalDate": "ISO local date",
+    "timezoneId": "IANA timezone captured for this plan version",
+    "weeks": [
+      {
+        "weekIndex": "integer",
+        "phaseName": "string",
+        "isDeload": "boolean",
+        "progressionNotes": "string",
+        "days": [
+          {
+            "dayOfWeek": "integer 1..7 Monday first",
+            "type": "strength|cardio|rest|mixed",
+            "focus": "string",
+            "rationale": "string",
+            "estimatedMinutes": "integer",
+            "warmup": [{"name": "string", "durationSeconds": "integer"}],
+            "exercises": [{
+              "exerciseId": "catalogue ID",
+              "sets": "integer",
+              "repMin": "nullable integer",
+              "repMax": "nullable integer",
+              "durationSeconds": "nullable integer",
+              "restSeconds": "integer",
+              "targetRpe": "nullable number",
+              "targetRir": "nullable number",
+              "startingLoadKg": "nullable number",
+              "loadSelectionGuidance": "string",
+              "tempo": "nullable string",
+              "cues": ["string"],
+              "supersetGroup": "nullable string",
+              "circuitGroup": "nullable string",
+              "easierAlternativeId": "nullable catalogue ID",
+              "harderAlternativeId": "nullable catalogue ID"
+            }],
+            "cardioBlocks": [{
+              "modality": "string",
+              "durationMinutes": "integer",
+              "targetZone": "nullable integer",
+              "intensityGuidance": "string",
+              "targetPace": "nullable string",
+              "estimatedCalories": "nullable number",
+              "intervals": [{"workSeconds": "integer", "recoverySeconds": "integer", "rounds": "integer", "intensity": "string"}]
+            }],
+            "cooldown": [{"name": "string", "durationSeconds": "integer"}],
+            "recoverySuggestions": ["string"]
+          }
+        ]
+      }
+    ],
+    "weeklyVolumeSummary": "string",
+    "progressionNotes": "string",
+    "assumptions": ["string"],
+    "warnings": ["string"]
+  }
+}

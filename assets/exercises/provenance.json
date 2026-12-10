@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "status": "blocked",
+  "candidateSource": "wger public exercise API",
+  "sourceUrl": "https://wger.de/api/v2/exerciseinfo/",
+  "projectUrl": "https://github.com/wger-project/wger",
+  "sourceLicensePolicy": "wger exercise and ingredient records may use different Creative Commons licenses. Preserve each item's license, source URL, license author, and author history. Do not import items whose redistribution license or attribution is missing.",
+  "appCodeLicense": "Not inherited from wger. Exercise data remains separately attributed and licensed per imported record.",
+  "mediaPolicy": "Do not copy images or video. Each global exercise needs an original or properly redistributable vector technique animation with its own attribution and approved license. Media remains absent until its individual rights are reviewed.",
+  "reviewPolicy": "Candidate records are not available to the app until a qualified human reviewer has checked the exact movement variation, every animation checkpoint, equipment path, posture cues, instruction quality, anatomy, exercise category, tracking type, equipment, safety cautions, alternatives, source, and media rights. Follow animation_review_checklist.md. The importer validates record shape and declared fields; it cannot establish reviewer credentials, movement quality, or ownership.",
+  "requiredCount": 300,
+  "reviewedCoreCount": 150,
+  "importCommand": "python scripts/import_wger.py --limit 500 --output assets/exercises/wger_candidates.v1.json",
+  "publishCommand": "node functions/scripts/seed_exercises.mjs --input assets/exercises/catalogue.v1.json",
+  "attribution": "Attributions are stored on each exercise record and rendered in the exercise detail view."
+}

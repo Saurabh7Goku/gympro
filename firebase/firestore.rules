@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owns(uid) { return signedIn() && request.auth.uid == uid; }
+    function recentOwner(uid) {
+      return owns(uid) && request.auth.token.auth_time is int &&
+        request.time.toMillis() / 1000 - request.auth.token.auth_time < 300;
+    }
+    function deletionOwner(uid) {
+      return recentOwner(uid) && (
+        !exists(/databases/$(database)/documents/users/$(uid)) ||
+        get(/databases/$(database)/documents/users/$(uid)).data.deletionState == 'deleting'
+      );
+    }
+    function activeOwner(uid) {
+      return owns(uid) && get(/databases/$(database)/documents/users/$(uid)).data.deletionState != 'pending' && get(/databases/$(database)/documents/users/$(uid)).data.deletionState != 'deleting';
+    }
+    function validString(value, maxLength) { return value is string && value.size() <= maxLength; }
+    function validClientRecord() {
+      return request.resource.data.keys().hasOnly([
+        'schemaVersion', 'createdAt', 'updatedAt', 'clientUpdatedAt', 'revision',
+        'localDate', 'timezone', 'payload', 'status', 'deletedAt'
+      ]) && request.resource.data.schemaVersion == 1 &&
+        request.resource.data.payload is map &&
+        request.resource.data.payload.size() <= 40 &&
+        request.resource.data.revision is int && request.resource.data.revision >= 0;
+    }
+
+    match /exercises/{exerciseId} { allow read: if signedIn(); allow write: if false; }
+    match /catalogueVersions/{versionId} { allow read: if signedIn(); allow write: if false; }
+
+    match /users/{uid} {
+      allow read: if owns(uid);
+      allow create: if owns(uid) && request.resource.data.keys().hasOnly([
+        'schemaVersion', 'displayName', 'email', 'createdAt', 'updatedAt',
+        'onboardingComplete', 'deletionState', 'preferences', 'consents', 'onboardingDraft'
+      ]) && request.resource.data.schemaVersion == 1 &&
+        request.resource.data.onboardingComplete == false;
+      allow update: if owns(uid) && resource.data.deletionState != 'pending' && resource.data.deletionState != 'deleting' && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'displayName', 'updatedAt', 'onboardingComplete', 'preferences', 'consents',
+        'profile', 'onboardingDraft', 'activePlanId', 'activePlanVersion'
+      ]) && request.resource.data.deletionState == resource.data.deletionState;
+      allow update: if recentOwner(uid) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletionState', 'updatedAt']) &&
+        request.resource.data.deletionState == 'deleting';
+      allow delete: if deletionOwner(uid);
+
+      match /{collection}/{recordId} {
+        allow delete: if deletionOwner(uid) && collection in [
+          'plans', 'routines', 'workouts', 'activeSessions', 'cardioSessions',
+          'bodyMetrics', 'photos', 'nutritionLogs', 'habitLogs', 'habits', 'customExercises',
+          'favorites', 'prs', 'achievements', 'insights', 'aggregates', 'devices', 'jobs'
+        ];
+        allow read: if (activeOwner(uid) || deletionOwner(uid)) && collection in [
+          'plans', 'routines', 'workouts', 'activeSessions', 'cardioSessions',
+          'bodyMetrics', 'photos', 'nutritionLogs', 'habitLogs', 'habits', 'customExercises',
+          'favorites', 'prs', 'achievements', 'insights', 'aggregates', 'devices', 'jobs'
+        ];
+        allow create: if activeOwner(uid) && collection in [
+          'plans', 'routines', 'workouts', 'activeSessions', 'cardioSessions',
+          'bodyMetrics', 'photos', 'nutritionLogs', 'habitLogs', 'habits', 'customExercises',
+          'favorites', 'devices'
+        ] && validClientRecord();
+        allow update: if activeOwner(uid) && collection in [
+          'plans', 'routines', 'workouts', 'activeSessions', 'cardioSessions',
+          'bodyMetrics', 'photos', 'nutritionLogs', 'habitLogs', 'habits', 'customExercises',
+          'favorites', 'devices'
+        ] && validClientRecord() &&
+          request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if activeOwner(uid) && collection in [
+          'routines', 'workouts', 'activeSessions', 'cardioSessions', 'bodyMetrics', 'nutritionLogs', 'habitLogs', 'habits', 'favorites', 'customExercises', 'devices'
+        ];
+      }
+
+      match /chats/{chatId} {
+        allow delete: if deletionOwner(uid);
+        allow read: if (activeOwner(uid) || deletionOwner(uid));
+        allow write: if false;
+      }
+      match /chats/{chatId}/messages/{messageId} {
+        allow read: if (activeOwner(uid) || deletionOwner(uid));
+        allow create: if activeOwner(uid) && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'role', 'text', 'createdAt', 'action'
+        ]) && request.resource.data.schemaVersion == 1 &&
+          request.resource.data.role in ['user', 'assistant'] && request.resource.data.text is string &&
+          request.resource.data.text.size() <= 6000;
+        allow update: if false;
+        allow delete: if activeOwner(uid) || deletionOwner(uid);
+      }
+
+      match /prs/{exerciseId}/records/{recordId} {
+        allow delete: if deletionOwner(uid);
+        allow read: if (activeOwner(uid) || deletionOwner(uid));
+        allow write: if false;
+      }
+      match /jobs/{jobId} {
+        allow read: if owns(uid);
+        allow write: if false;
+      }
+    }
+  }
+}
