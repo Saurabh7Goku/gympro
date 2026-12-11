@@ -1,24 +1,58 @@
-# FitForge AI
+# GymPro
 
-FitForge AI is a Flutter fitness app source project for training plans, strength and cardio logs, nutrition, body progress, habits, and AI coaching. It is built around user-owned Firebase data and explicit consent for AI, health, location, and analytics features.
+One app for a gym and its members. The owner runs the gym with it and gives it to members, who train with it.
 
-## Source available today
+**Owners and trainers** look after members, plans, fees by UPI, cash or card, expenses, check-ins by QR code, renewals, enquiries, notices, classes, challenges, training programs and diet plans.
 
-The project contains email and federated authentication flows, onboarding and profile persistence, safety-aware plan generation and acceptance, exercise browsing and saved routines, active workout logging, manual cardio and foreground GPS recording, read-only health-data summaries, body metrics and private photos, nutrition logs and reviewable AI estimates, a streaming coach conversation, habits, weekly insights, reminders, export, account deletion, Firestore and Storage rules, and Cloud Functions for deletion and weekly reviews.
+**Members** get their gym's program, 353 exercises for every body part with step-by-step instructions and a moving guide, a workout log with rest timer and plate calculator, food and water tracking, body measurements, personal bests and progress.
 
-Several requested product areas are still partial. The bundled exercise reference catalogue contains 861 public-domain records with attribution and instructions. These records have not received qualified movement review, and no technique animations are claimed as approved. The vector player, animation format, and review checklist are in `assets/schemas/exercise_technique_animation.v1.json` and `assets/exercises/animation_review_checklist.md`. Plans support free local template generation, optional consent-gated Gemini generation, a week calendar, and skip/move/swap revisions; direct exercise prescription edits, illness/travel adjustments, and typed coach actions remain unfinished. Full workout editing and process-death recovery, background GPS, interval timers, detailed history charts and muscle heatmaps, achievement reconciliation, health write-back and deduplication, and broader notification settings also remain open. Android, iOS, and web runners plus generated model/provider files and dependency lockfiles are present. Android can initialize Firebase from its native Gradle configuration without Dart defines; authenticated service flows still need runtime validation. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [VERIFICATION.md](VERIFICATION.md) for current results and remaining gates.
+The sample gym opens without an account, so you can look around both sides straight away.
 
-## Architecture
+## What is in this folder
 
-The interface uses a responsive deep purple, neon purple, and aqua mint design system, bundled Manrope and Inter typography, a public welcome page, adaptive navigation, and shared feature layouts. See [DESIGN.md](DESIGN.md) for design tokens, visual checks, and the free-tier AI configuration. AI features consistently use `gemini-3.5-flash-lite` through Firebase AI Logic; they do not embed a Gemini API key.
+| Folder | What it is |
+| --- | --- |
+| `lib/` | The app. One Flutter codebase for Android, iOS and the browser |
+| `lib/web/` | The computer layout the app uses in a browser |
+| `site/` | The public front page: a 3D athlete that changes lift as you scroll |
+| `firebase/` | Database rules and their tests |
+| `tool/` | Scripts that build the website and the exercise library |
 
-`lib/features/<feature>/{data,domain,presentation}` organizes repositories and service adapters, domain rules, Riverpod providers, and screens. `lib/core` holds configuration, routing, themes, time and unit calculations, and shared errors. Firebase security rules and indexes live in `firebase/`; trusted account and scheduled operations live in `functions/`; versioned AI prompts, schemas, and exercise-catalogue provenance live in `assets/`.
+The front page and the app are published together. The front page is at `/` and its buttons open the app at `/app/`.
 
-## Local build
+## Run it
 
-1. Use Flutter **3.47.7 stable / Dart 3.13.5** and follow [SETUP.md](SETUP.md).
-2. Android reads Firebase configuration from the local `google-services.json`. Web still requires Dart defines; iOS requires its Firebase plist. Follow [SETUP.md](SETUP.md) to configure those platforms.
-3. Resolve dependencies and generated code, then run analysis, tests, and platform builds as separate checks.
-4. Record results in [VERIFICATION.md](VERIFICATION.md); it distinguishes compiled targets from runtime and device-validation gates.
+You need Flutter 3.47.7. The front page also needs Node.js 22 or later.
 
-The app does not create demo accounts, fake health records, or sample analytics. Missing Firebase configuration produces a setup error instead of a mock production service. Web compilation and Flutter tests have passed, and Android Firebase startup now succeeds on the connected phone. Firebase authentication and data flows, iOS compilation, health permissions, signing, and release checks still need validation; the app is not ready for release.
+```powershell
+flutter pub get
+flutter run
+```
+
+Build the website into `build/web` (run this in Git Bash):
+
+```bash
+bash tool/build_web.sh
+```
+
+Build the Android app for sharing:
+
+```powershell
+flutter build apk --release --split-per-abi
+```
+
+Check it:
+
+```powershell
+dart analyze
+flutter test
+```
+
+Accounts and shared data need a free Firebase project. [SETUP.md](SETUP.md) has the steps, and none of them need a card. [DESIGN.md](DESIGN.md) explains the look of the app and the website.
+
+## Credits
+
+- Exercise text and photos come from free-exercise-db. Its licence is public domain, but the original photographer is not confirmed. Check this, or replace the photos, before you sell the app.
+- The 67 filmed clips are by Goulart on wger.de, CC BY-SA 4.0, trimmed and resized. Keep the credit that the app shows.
+- Fonts are under the SIL Open Font Licence. The texts are in `assets/type/licences/`.
+- Exercise and food information is general guidance, not medical advice.

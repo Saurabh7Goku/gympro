@@ -1,46 +1,37 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!-- iOS meta tags & icons -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GymPro</title>
+  <meta name="description" content="One app for gym owners and their members. Run the front desk, fees and check-ins. Train with moving exercise guides, food tracking and progress.">
+  <meta name="theme-color" content="#0E1230">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="fitforge_ai">
+  <meta name="apple-mobile-web-app-title" content="GymPro">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>fitforge_ai</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <style>
+    body { margin: 0; background: #0e1230; }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 26px; color: #fff; font: 600 16px system-ui, sans-serif; }
+    /* Four plates go on the bar while the app loads. */
+    #bar { position: relative; width: 190px; height: 92px; }
+    #bar::before { content: ''; position: absolute; left: 0; right: 0; top: 43px; height: 6px; border-radius: 3px; background: #b9c2d6; }
+    #bar i { position: absolute; top: calc(46px - var(--h) / 2); height: var(--h); width: 14px; border-radius: 4px; left: var(--x); background: var(--c); animation: load 1.8s cubic-bezier(.2, .9, .3, 1) infinite; animation-delay: var(--d); }
+    @keyframes load { 0% { transform: translateX(46px); opacity: 0; } 22%, 80% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { #bar i { animation: none; } }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="loading" role="status">
+    <div id="bar" aria-hidden="true"><i style="--x:44px;--h:92px;--c:#e3241b;--d:0s"></i><i style="--x:62px;--h:84px;--c:#1c4be0;--d:.14s"></i><i style="--x:80px;--h:68px;--c:#ffc800;--d:.28s"></i><i style="--x:98px;--h:52px;--c:#0b8f50;--d:.42s"></i></div>
+    Opening GymPro
+  </div>
+  <noscript>GymPro needs JavaScript to run. Turn it on in your browser settings, then reload.</noscript>
+  <script>
+    window.addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

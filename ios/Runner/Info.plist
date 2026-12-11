@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Fitforge Ai</string>
+	<string>GymPro</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>fitforge_ai</string>
+	<string>GymPro</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -26,10 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSHealthShareUsageDescription</key>
-	<string>FitForge reads your steps, heart rate, and workout summaries from Apple Health after you connect a health source. Health samples are read on demand and are not copied to your FitForge account.</string>
-	<key>NSHealthUpdateUsageDescription</key>
-	<string>FitForge currently reads Apple Health data only and does not write workouts or health samples to Apple Health.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>GymPro uses the camera to scan the check-in code at your gym.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

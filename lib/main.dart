@@ -1,87 +1,48 @@
-import 'package:firebase_app_check/firebase_app_check.dart';
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
-import 'bootstrap.dart';
-import 'core/config/firebase_options_config.dart';
-import 'firebase_options.dart';
+import 'data/session.dart';
+import 'models/models.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Native builds can read the Firebase app registered by Gradle (Android)
-  // or GoogleService-Info.plist (iOS). Those values are not available through
-  // String.fromEnvironment unless the app was launched with --dart-define.
-  final nativeFirebaseConfigAvailable =
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
-  if (!DefaultFirebaseOptions.isConfigured && !nativeFirebaseConfigAvailable) {
-    runApp(
-      const ProviderScope(
-        child: BootstrapFailureApp(
-          message: 'Firebase is not configured. Copy .env.example.json to .env.json, fill the Firebase client values, and follow SETUP.md.',
-        ),
-      ),
-    );
-    return;
-  }
-
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.isConfigured
-          ? DefaultFirebaseOptions.currentPlatform
-          : null,
-    );
-    if (kIsWeb) {
-      final siteKey = FirebaseOptionsConfig.appCheckWebSiteKey;
-      if (siteKey.isEmpty && kReleaseMode)
-        throw StateError(
-          'Set APP_CHECK_RECAPTCHA_SITE_KEY before building a release web app.',
-        );
-      if (siteKey.isNotEmpty) {
-        await FirebaseAppCheck.instance.activate(
-          providerWeb: ReCaptchaV3Provider(siteKey),
-        );
-      }
-    } else {
-      await FirebaseAppCheck.instance.activate(
-        providerAndroid: kReleaseMode
-            ? const AndroidPlayIntegrityProvider()
-            : const AndroidDebugProvider(),
-        providerApple: kReleaseMode
-            ? const AppleAppAttestWithDeviceCheckFallbackProvider()
-            : const AppleDebugProvider(),
-      );
-      FlutterError.onError =
-          FirebaseCrashlytics.instance.recordFlutterFatalError;
-      PlatformDispatcher.instance.onError = (error, stack) {
-        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-        return true;
-      };
-    }
-    await initializeAppServices();
-    runApp(const ProviderScope(child: FitForgeApp()));
-  } catch (error, stack) {
-    if (!kIsWeb && Firebase.apps.isNotEmpty) {
-      await FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    }
-    runApp(
-      ProviderScope(
-        child: BootstrapFailureApp(
-          message: 'FitForge could not start Firebase services: $error',
-        ),
-      ),
-    );
-  }
+  // Draw behind the clock and the navigation buttons on every Android version.
+  if (!kIsWeb) unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  final prefs = await SharedPreferences.getInstance();
+  final scope = ProviderContainer(
+    overrides: [
+      prefsProvider.overrideWithValue(prefs),
+      cloudReadyProvider.overrideWithValue(await _connect()),
+    ],
+  );
+  // The front page of the website links straight to either side of the sample gym.
+  final side = kIsWeb ? Uri.base.queryParameters['as'] : null;
+  if (side == 'owner' || side == 'member') await scope.read(sessionProvider.notifier).openDemo(Role.of(side));
+  runApp(UncontrolledProviderScope(container: scope, child: const GymProApp()));
 }
 
-class FitForgeApp extends StatelessWidget {
-  const FitForgeApp({super.key});
+/// Android and iOS read their Firebase settings from the native project. The
+/// website takes them when it is built (see SETUP.md). Without them it opens
+/// with the sample gym only.
+const _web = FirebaseOptions(
+  apiKey: String.fromEnvironment('FIREBASE_API_KEY'), appId: String.fromEnvironment('FIREBASE_WEB_APP_ID'), projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
+  messagingSenderId: String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID'), authDomain: String.fromEnvironment('FIREBASE_AUTH_DOMAIN'),
+);
 
-  @override
-  Widget build(BuildContext context) => const FitForgeRoot();
+Future<bool> _connect() async {
+  if (kIsWeb && _web.appId.isEmpty) return false;
+  try {
+    await Firebase.initializeApp(options: kIsWeb ? _web : null);
+    return true;
+  } catch (e) {
+    debugPrint('Firebase is not set up for this build: $e');
+    return false;
+  }
 }

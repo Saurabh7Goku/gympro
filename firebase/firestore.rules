@@ -1,102 +1,137 @@
 rules_version = '2';
+
+// Who can do what in GymPro.
+//   owner    the account that created the gym. The gym's id is their account id.
+//   trainer  approved by the owner. Runs coaching and the desk, never sees money.
+//   member   approved by the owner or a trainer.
+// Nothing here is open to people who are not signed in.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function me() { return request.auth.uid; }
     function signedIn() { return request.auth != null; }
-    function owns(uid) { return signedIn() && request.auth.uid == uid; }
-    function recentOwner(uid) {
-      return owns(uid) && request.auth.token.auth_time is int &&
-        request.time.toMillis() / 1000 - request.auth.token.auth_time < 300;
-    }
-    function deletionOwner(uid) {
-      return recentOwner(uid) && (
-        !exists(/databases/$(database)/documents/users/$(uid)) ||
-        get(/databases/$(database)/documents/users/$(uid)).data.deletionState == 'deleting'
-      );
-    }
-    function activeOwner(uid) {
-      return owns(uid) && get(/databases/$(database)/documents/users/$(uid)).data.deletionState != 'pending' && get(/databases/$(database)/documents/users/$(uid)).data.deletionState != 'deleting';
-    }
-    function validString(value, maxLength) { return value is string && value.size() <= maxLength; }
-    function validClientRecord() {
-      return request.resource.data.keys().hasOnly([
-        'schemaVersion', 'createdAt', 'updatedAt', 'clientUpdatedAt', 'revision',
-        'localDate', 'timezone', 'payload', 'status', 'deletedAt'
-      ]) && request.resource.data.schemaVersion == 1 &&
-        request.resource.data.payload is map &&
-        request.resource.data.payload.size() <= 40 &&
-        request.resource.data.revision is int && request.resource.data.revision >= 0;
-    }
+    function short(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
 
-    match /exercises/{exerciseId} { allow read: if signedIn(); allow write: if false; }
-    match /catalogueVersions/{versionId} { allow read: if signedIn(); allow write: if false; }
+    function gymPath(g) { return /databases/$(database)/documents/gyms/$(g); }
+    function accessPath(g) { return /databases/$(database)/documents/gyms/$(g)/access/$(me()); }
+    function isOwner(g) { return signedIn() && me() == g; }
+    function hasAccess(g) { return signedIn() && exists(accessPath(g)); }
+    function access(g) { return get(accessPath(g)).data; }
+    function isStaff(g) { return isOwner(g) || (hasAccess(g) && access(g).role == 'trainer'); }
+    function isIn(g) { return isOwner(g) || hasAccess(g); }
+    function isMember(g, id) { return hasAccess(g) && access(g).get('memberId', '') == id; }
 
+    // A person's own records. Staff of the gym they joined may read their
+    // workouts, and only while they share them.
     match /users/{uid} {
-      allow read: if owns(uid);
-      allow create: if owns(uid) && request.resource.data.keys().hasOnly([
-        'schemaVersion', 'displayName', 'email', 'createdAt', 'updatedAt',
-        'onboardingComplete', 'deletionState', 'preferences', 'consents', 'onboardingDraft'
-      ]) && request.resource.data.schemaVersion == 1 &&
-        request.resource.data.onboardingComplete == false;
-      allow update: if owns(uid) && resource.data.deletionState != 'pending' && resource.data.deletionState != 'deleting' && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-        'displayName', 'updatedAt', 'onboardingComplete', 'preferences', 'consents',
-        'profile', 'onboardingDraft', 'activePlanId', 'activePlanVersion'
-      ]) && request.resource.data.deletionState == resource.data.deletionState;
-      allow update: if recentOwner(uid) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletionState', 'updatedAt']) &&
-        request.resource.data.deletionState == 'deleting';
-      allow delete: if deletionOwner(uid);
+      allow read, delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid && request.resource.data.size() <= 30;
 
-      match /{collection}/{recordId} {
-        allow delete: if deletionOwner(uid) && collection in [
-          'plans', 'routines', 'workouts', 'activeSessions', 'cardioSessions',
-          'bodyMetrics', 'photos', 'nutritionLogs', 'habitLogs', 'habits', 'customExercises',
-          'favorites', 'prs', 'achievements', 'insights', 'aggregates', 'devices', 'jobs'
-        ];
-        allow read: if (activeOwner(uid) || deletionOwner(uid)) && collection in [
-          'plans', 'routines', 'workouts', 'activeSessions', 'cardioSessions',
-          'bodyMetrics', 'photos', 'nutritionLogs', 'habitLogs', 'habits', 'customExercises',
-          'favorites', 'prs', 'achievements', 'insights', 'aggregates', 'devices', 'jobs'
-        ];
-        allow create: if activeOwner(uid) && collection in [
-          'plans', 'routines', 'workouts', 'activeSessions', 'cardioSessions',
-          'bodyMetrics', 'photos', 'nutritionLogs', 'habitLogs', 'habits', 'customExercises',
-          'favorites', 'devices'
-        ] && validClientRecord();
-        allow update: if activeOwner(uid) && collection in [
-          'plans', 'routines', 'workouts', 'activeSessions', 'cardioSessions',
-          'bodyMetrics', 'photos', 'nutritionLogs', 'habitLogs', 'habits', 'customExercises',
-          'favorites', 'devices'
-        ] && validClientRecord() &&
-          request.resource.data.createdAt == resource.data.createdAt;
-        allow delete: if activeOwner(uid) && collection in [
-          'routines', 'workouts', 'activeSessions', 'cardioSessions', 'bodyMetrics', 'nutritionLogs', 'habitLogs', 'habits', 'favorites', 'customExercises', 'devices'
-        ];
+      match /workouts/{id} {
+        allow read: if signedIn() && sharesWith(uid);
       }
+      match /{kind}/{id} {
+        allow read, delete: if signedIn() && me() == uid;
+        allow create, update: if signedIn() && me() == uid
+          && kind in ['workouts', 'meals', 'days', 'body', 'programs', 'foods'];
+      }
+      function sharesWith(uid) {
+        let person = get(/databases/$(database)/documents/users/$(uid)).data;
+        return person.get('share', false) == true && person.get('gymId', null) is string && isStaff(person.gymId);
+      }
+    }
 
-      match /chats/{chatId} {
-        allow delete: if deletionOwner(uid);
-        allow read: if (activeOwner(uid) || deletionOwner(uid));
-        allow write: if false;
-      }
-      match /chats/{chatId}/messages/{messageId} {
-        allow read: if (activeOwner(uid) || deletionOwner(uid));
-        allow create: if activeOwner(uid) && request.resource.data.keys().hasOnly([
-          'schemaVersion', 'role', 'text', 'createdAt', 'action'
-        ]) && request.resource.data.schemaVersion == 1 &&
-          request.resource.data.role in ['user', 'assistant'] && request.resource.data.text is string &&
-          request.resource.data.text.size() <= 6000;
-        allow update: if false;
-        allow delete: if activeOwner(uid) || deletionOwner(uid);
+    // Looked up one at a time by the code a member types. Never listed.
+    match /gymCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.gymId == me()
+        && short(request.resource.data.name, 120)
+        && exists(gymPath(me()));
+      allow update: if signedIn() && resource.data.gymId == me() && request.resource.data.gymId == me();
+      allow delete: if signedIn() && resource.data.gymId == me();
+    }
+
+    match /gyms/{g} {
+      allow get: if isIn(g);
+      allow create: if isOwner(g) && request.resource.data.ownerUid == me();
+      allow update: if isOwner(g) && request.resource.data.ownerUid == me();
+      allow delete: if isOwner(g);
+
+      match /access/{uid} {
+        allow read: if (signedIn() && me() == uid) || isStaff(g);
+        allow create, update: if isOwner(g);
+        // A trainer can let in someone who asked, as a member and nothing more.
+        allow create: if isStaff(g) && request.resource.data.role == 'member'
+          && exists(/databases/$(database)/documents/gyms/$(g)/requests/$(uid));
+        allow delete: if isOwner(g) || (signedIn() && me() == uid);
       }
 
-      match /prs/{exerciseId}/records/{recordId} {
-        allow delete: if deletionOwner(uid);
-        allow read: if (activeOwner(uid) || deletionOwner(uid));
-        allow write: if false;
+      match /requests/{uid} {
+        allow read, delete: if (signedIn() && me() == uid) || isStaff(g);
+        allow create, update: if signedIn() && me() == uid
+          && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'date'])
+          && short(request.resource.data.name, 120) && short(request.resource.data.phone, 30);
       }
-      match /jobs/{jobId} {
-        allow read: if owns(uid);
-        allow write: if false;
+
+      match /members/{id} {
+        allow get: if isStaff(g) || isMember(g, id);
+        allow list: if isStaff(g);
+        allow create, update, delete: if isOwner(g);
+        // Trainers keep contact and coaching details, never dates or dues.
+        allow create: if isStaff(g) && request.resource.data.get('due', 0) == 0
+          && !request.resource.data.keys().hasAny(['endsOn', 'startsOn', 'planId', 'planName', 'frozen', 'daysLeft']);
+        allow update: if isStaff(g) && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'phone', 'email', 'notes', 'uid', 'programId', 'dietId', 'trainerUid']);
+      }
+
+      match /payments/{id} {
+        allow read, write: if isOwner(g);
+        allow read: if signedIn() && resource != null && isMember(g, resource.data.memberId);
+        // A member can report a UPI payment. Only the owner can confirm it.
+        allow create: if signedIn() && request.resource.data.status == 'submitted'
+          && isMember(g, request.resource.data.memberId)
+          && request.resource.data.method == 'UPI'
+          && request.resource.data.amount is number && request.resource.data.amount > 0
+          && short(request.resource.data.ref, 60);
+      }
+
+      match /attendance/{id} {
+        allow read, write: if isStaff(g);
+        // Lets the app ask "am I already checked in today?" before the visit exists.
+        allow get: if signedIn() && resource == null && hasAccess(g);
+        allow read: if signedIn() && resource != null && isMember(g, resource.data.memberId);
+        allow create: if signedIn() && isMember(g, request.resource.data.memberId)
+          && request.resource.data.via == 'self'
+          && id == request.resource.data.date + '_' + request.resource.data.memberId;
+      }
+
+      match /bookings/{id} {
+        allow read: if isIn(g);
+        allow write: if isStaff(g);
+        allow create, update: if signedIn() && isMember(g, request.resource.data.memberId)
+          && id == request.resource.data.classId + '_' + request.resource.data.date + '_' + request.resource.data.memberId;
+        allow delete: if signedIn() && resource != null && isMember(g, resource.data.memberId);
+      }
+
+      match /scores/{id} {
+        allow read: if isIn(g);
+        allow create, update: if signedIn() && isMember(g, request.resource.data.memberId)
+          && id == request.resource.data.challengeId + '_' + request.resource.data.memberId
+          && request.resource.data.value is number && request.resource.data.value >= 0;
+        allow delete: if isStaff(g);
+      }
+
+      match /plans/{id} {
+        allow read: if isIn(g);
+        allow write: if isOwner(g);
+      }
+      match /expenses/{id} { allow read, write: if isOwner(g); }
+      match /leads/{id} { allow read, write: if isStaff(g); }
+
+      // Shared with everyone in the gym, written by staff.
+      match /{kind}/{id} {
+        allow read: if isIn(g) && kind in ['programs', 'diets', 'notices', 'classes', 'challenges', 'clips'];
+        allow write: if isStaff(g) && kind in ['programs', 'diets', 'notices', 'classes', 'challenges', 'clips'];
       }
     }
   }

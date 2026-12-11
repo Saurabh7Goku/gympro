@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GymPro, run the gym and train in it</title>
+<meta name="description" content="One app for gym owners and their members. Check-ins, fees and renewals at the desk. Moving exercise guides, workouts, food and progress for everyone who trains.">
+<meta name="theme-color" content="#eef1f6">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="athlete.bin" as="fetch" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#main" aria-label="GymPro, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 12.5A18 18 0 1 0 42 24H25" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>GymPro</span></a>
+  <nav aria-label="Page"><a href="#desk">Desk</a><a href="#fees">Fees</a><a href="#training">Training</a><a href="#food">Food</a><a href="#movements">Movements</a></nav>
+  <a class="btn small" href="app/">Open the app</a>
+</header>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="now" aria-hidden="true"></div>
+
+<main id="main">
+  <section class="scene hero">
+    <div class="pin">
+      <h1><span><i>Run the</i> <i>gym.</i></span> <span><i>Train</i> <i>in it.</i></span></h1>
+      <div class="lede">
+        <p>One app for the front desk and for everyone who trains there. Scroll, and keep the bar moving.</p>
+        <div class="row"><a class="btn" href="app/?as=owner">Try it as an owner</a><a class="btn line-btn" href="app/?as=member">Try it as a member</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene left" id="desk">
+    <div class="pin"><div class="copy">
+      <h2>Know who walks&nbsp;in</h2>
+      <p>Members scan the code on your wall and they are checked in. You see who came, who is due and who has gone quiet.</p>
+      <div class="demo checkins" role="group" aria-label="Sample check-in list">
+        <div class="demo-top"><div><b class="big" id="inToday">14</b><span>in today</span></div><button class="btn small" id="scan" type="button">Scan a member</button></div>
+        <ul id="visits"></ul>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="scene right" id="fees">
+    <div class="pin"><div class="copy">
+      <h2>Fees land in your account</h2>
+      <p>Members pay by UPI, straight to your own ID. Check the reference, confirm it, and their dates move on. GymPro never holds your money.</p>
+      <div class="demo fees" role="group" aria-label="Sample payments">
+        <div class="demo-top"><div><b class="big"><span class="rs">₹</span><span id="total">48,600</span></b><span>collected this month</span></div><div class="bars" id="bars" aria-hidden="true"></div></div>
+        <div class="slip" id="slip"></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="scene left" id="training">
+    <div class="pin"><div class="copy">
+      <h2>A coach in every pocket</h2>
+      <p>353 exercises, every one of them moving, with steps, common mistakes and the muscles at work. It remembers last time and counts the rest.</p>
+      <div class="demo train" role="group" aria-label="Sample workout">
+        <video src="moves/press.mp4" poster="moves/press.webp" muted loop playsinline preload="none" data-loop></video>
+        <div class="log">
+          <div><strong>Shoulder press</strong><span id="last">Last time 22 kg for 8</span></div>
+          <div class="sets" id="sets"></div>
+          <button class="btn small" id="finish" type="button">Finish set 1</button>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="scene right" id="food">
+    <div class="pin"><div class="copy">
+      <h2>Food, water and proof it works</h2>
+      <p>Everyday Indian food with targets worked out for each person. Best lifts, measurements and streaks show where it is going.</p>
+      <div class="demo food" role="group" aria-label="Sample food diary">
+        <div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle id="ring" cx="60" cy="60" r="50" pathLength="100"/></svg><div><b id="kcal">1,300</b><span>calories left</span></div></div>
+        <div class="plate"><strong>Add to lunch</strong><div id="foods" class="chips"></div></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="scene lift">
+    <div class="pin">
+      <h2>Your turn to lift</h2>
+      <div class="lede"><p>Walk around a sample gym with members, payments and workouts already in it. No account, nothing to install.</p>
+      <div class="row"><a class="btn" href="app/?as=owner">Open the owner side</a><a class="btn line-btn" href="app/?as=member">Open the member side</a></div></div>
+    </div>
+  </section>
+
+  <section class="movements" id="movements">
+    <div class="movements-head"><h2>Every body part, moving</h2><p>The app draws each lift and lights up the muscles doing the work. Point at one to see what it trains.</p></div>
+    <ul class="quilt" id="quilt"></ul>
+  </section>
+
+  <section class="start">
+    <h2>Open the doors in three steps</h2>
+    <ol>
+      <li><h3>Create your gym</h3><p>Add its name, your plans and your UPI ID.</p></li>
+      <li><h3>Put up the code</h3><p>Print the poster. Members install the app and scan it.</p></li>
+      <li><h3>Let them in</h3><p>Approve each request. They get a card, a program and every exercise.</p></li>
+    </ol>
+    <a class="btn" href="app/">Open GymPro</a>
+  </section>
+</main>
+
+<footer>
+  <span class="word" aria-hidden="true">GymPro</span>
+  <details><summary>Credits</summary><p>Set in Anybody and Hanken Grotesk, both under the SIL Open Font License. The 3D scene uses three.js, MIT licence. The athlete and the moving figures are GymPro's own. Names, payments and visits on this page are samples. The app lists its exercise, photo and clip credits under More.</p></details>
+</footer>
+<script type="module" src="site.js"></script>
+</body>
+</html>

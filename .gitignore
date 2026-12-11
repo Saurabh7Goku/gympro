@@ -27,3 +27,15 @@ google-services.json
 .tooling/
 release/*.apk
 .idea/workspace.xml
+
+site/node_modules/
+firebase/tests/node_modules/
+functions/node_modules/
+firebase-debug.log
+
+# Local assistant tools, not part of the app
+.claude/
+.idea/
+*.iml
+.vercel/
+firestore-debug.log

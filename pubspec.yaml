@@ -1,7 +1,7 @@
-name: fitforge_ai
-description: Fitness training, cardio, nutrition, and progress tracking with Firebase AI coaching.
+name: gympro
+description: One app for gym owners and their members. Memberships, check-ins, training, food and progress.
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -10,93 +10,61 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
   flutter_riverpod: 3.4.3
-  riverpod_annotation: 4.0.7
-  freezed_annotation: 3.1.0
-  json_annotation: 4.12.0
-  go_router: 18.1.0
+  shared_preferences: 2.5.6
+  uuid: 4.6.0
+  intl: 0.20.3
+  # Free Firebase products only: sign-in and Firestore.
   firebase_core: 5.0.0
   firebase_auth: 7.0.0
   cloud_firestore: 7.0.0
-  firebase_storage: 14.0.0
-  firebase_app_check: 0.5.0
-  firebase_crashlytics: 6.0.0
-  firebase_analytics: 13.0.0
-  firebase_remote_config: 7.0.0
-  firebase_messaging: 17.0.0
-  firebase_ai: 5.0.0
-  cloud_functions: 7.0.0
-  flutter_local_notifications: 22.3.2
-  timezone: 0.11.2
-  flutter_timezone: 5.1.1
-  geolocator: 14.1.2
-  permission_handler: 13.0.2
-  flutter_map: 8.3.2
-  latlong2: 0.10.1
-  health: 13.3.2
-  shared_preferences: 2.5.6
-  drift: 2.35.2
-  drift_flutter: 0.3.1
   image_picker: 1.2.4
-  image: 4.12.0
-  archive: 4.5.2
-  cached_network_image: 4.0.4
+  path_provider: 2.1.6
+  url_launcher: 6.3.3
   wakelock_plus: 1.8.0
   share_plus: 13.3.1
-  cross_file: 0.3.5+5
-  intl: 0.20.3
-  uuid: 4.6.0
-  google_fonts: 9.0.0
-  flutter_animate: 4.5.2
-  confetti: 0.8.0
-  shimmer: 4.0.0
-  google_sign_in: 7.2.0
-  sign_in_with_apple: 8.2.0
-  fl_chart: 1.2.0
-  table_calendar: 3.3.0
-  collection: 1.19.1
-  csv: 8.0.0
-  path_provider: 2.1.6
-  path: 1.9.1
-  url_launcher: 6.3.3
-  cupertino_icons: ^2.0.0
+  video_player: ^2.14.1
+  mobile_scanner: ^7.5.0
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: 6.0.0
-  build_runner: 2.16.2
-  freezed: 4.0.3
-  json_serializable: 6.15.1
-  riverpod_generator: 4.0.9
-  drift_dev: 2.35.1
 
 flutter:
   uses-material-design: true
-  generate: true
   fonts:
-    - family: Inter
+    - family: Unbounded
       fonts:
-        - asset: assets/fonts/Inter-400.ttf
-          weight: 400
-        - asset: assets/fonts/Inter-500.ttf
-          weight: 500
-        - asset: assets/fonts/Inter-600.ttf
-          weight: 600
-        - asset: assets/fonts/Inter-700.ttf
-          weight: 700
+        - { asset: assets/type/Unbounded-700.ttf, weight: 700 }
+        - { asset: assets/type/Unbounded-800.ttf, weight: 800 }
     - family: Manrope
       fonts:
-        - asset: assets/fonts/Manrope-600.ttf
-          weight: 600
-        - asset: assets/fonts/Manrope-700.ttf
-          weight: 700
-        - asset: assets/fonts/Manrope-800.ttf
-          weight: 800
+        - { asset: assets/type/Manrope-500.ttf, weight: 500 }
+        - { asset: assets/type/Manrope-600.ttf, weight: 600 }
+        - { asset: assets/type/Manrope-700.ttf, weight: 700 }
+        - { asset: assets/type/Manrope-800.ttf, weight: 800 }
+    - family: Teko
+      fonts:
+        - { asset: assets/type/Teko-600.ttf, weight: 600 }
+        - { asset: assets/type/Teko-700.ttf, weight: 700 }
+    - family: Hind
+      fonts:
+        - { asset: assets/type/Hind-400.ttf, weight: 400 }
+        - { asset: assets/type/Hind-500.ttf, weight: 500 }
+        - { asset: assets/type/Hind-600.ttf, weight: 600 }
+        - { asset: assets/type/Hind-700.ttf, weight: 700 }
+    - family: Anybody
+      fonts: [{ asset: assets/type/Anybody.ttf }]
+    - family: AnybodyRupee
+      fonts: [{ asset: assets/type/AnybodyRupee.ttf }]
+    - family: Hanken
+      fonts: [{ asset: assets/type/Hanken.ttf }]
+    - family: HankenExt
+      fonts: [{ asset: assets/type/HankenExt.ttf }]
   assets:
-    - assets/images/
     - assets/exercises/
-    - assets/prompts/
-    - assets/schemas/
+    - assets/photos/
+    - assets/covers/
+    - assets/clips/
